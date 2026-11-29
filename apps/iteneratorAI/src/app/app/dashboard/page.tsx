@@ -45,7 +45,6 @@ export default function Dashboard() {
               description: "test transaction",
               order_id: razorpayOrderId,
               callback_url: "http://localhost:3000/payment-success",
-              pre,
             };
           } catch (error) {
             if (error instanceof Error) setError(error.message);
