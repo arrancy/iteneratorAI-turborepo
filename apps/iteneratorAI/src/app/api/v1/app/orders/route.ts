@@ -55,6 +55,7 @@ export async function POST(req: NextRequest) {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
       dbOrderId: orderInDb.id,
+      razorpayKeyId: process.env.RAZORPAY_KEY!,
     });
   } catch (error) {
     console.error("error at server : " + error);
