@@ -4,15 +4,17 @@ import "next-auth/jwt";
 declare module "next-auth" {
   interface Token {
     id: string;
-    name?: string;
+    name: string;
+    email: string;
   }
   interface Session {
-    user?: { id: string; name?: string };
+    user: { id: string; name: string; email: string };
   }
 }
 declare module "next-auth/jwt" {
   interface JWT {
-    id?: string;
-    name?: string;
+    id: string;
+    name: string;
+    email: string;
   }
 }
