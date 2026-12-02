@@ -216,6 +216,16 @@ async function start() {
             groupName,
             streamPaymentObject.id,
           );
+          await redisClient.publish(
+            "paymentFulfillment",
+            JSON.stringify({
+              product,
+              userId,
+              paymentId: dbFullPaymentObject.razorpayPaymentId,
+              orderId: dbFullPaymentObject.razorpayOrderId,
+            }),
+          );
+          return;
         }
         if (!currentExpiry) {
           const newExpiryDate = new Date();

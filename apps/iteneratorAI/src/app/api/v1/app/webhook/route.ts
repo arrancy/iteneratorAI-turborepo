@@ -55,32 +55,42 @@ export async function POST(req: NextRequest) {
 
           if (!paymentExists) {
             if (paymentStatus === "captured") {
-              const paymentInDb = await tx.payment.create({
-                data: {
-                  amount,
-                  currency,
-                  razorpayPaymentId,
-                  razorpayOrderId,
-                  status: paymentStatus,
-                  paymentFulfillment: {
-                    create: {
-                      fulfilled: false,
+              try {
+                const paymentInDb = await tx.payment.create({
+                  data: {
+                    amount,
+                    currency,
+                    razorpayPaymentId,
+                    razorpayOrderId,
+                    status: paymentStatus,
+                    paymentFulfillment: {
+                      create: {
+                        fulfilled: false,
+                      },
                     },
                   },
-                },
-                include: { paymentFulfillment: true, order: true },
-              });
-              const paymentFulfillmentId = paymentInDb.paymentFulfillment?.id;
-              const { userId } = paymentInDb.order;
-              if (!paymentFulfillmentId) {
-                throw new Error("database error");
+                  include: { paymentFulfillment: true, order: true },
+                });
+                const paymentFulfillmentId = paymentInDb.paymentFulfillment?.id;
+                const { userId } = paymentInDb.order;
+                if (!paymentFulfillmentId) {
+                  throw new Error("database error");
+                }
+                return redisClient.xAdd("paymentsToFulfill", "*", {
+                  razorpayOrderId,
+                  razorpayPaymentId,
+                  paymentFulfillmentId,
+                  userId,
+                });
+              } catch (error) {
+                if (
+                  error instanceof Prisma.PrismaClientKnownRequestError &&
+                  error.code === "P2002"
+                ) {
+                  return NextResponse.json({ msg: "ok" }, { status: 200 });
+                }
+                return console.error(error);
               }
-              return redisClient.xAdd("paymentsToFulfill", "*", {
-                razorpayOrderId,
-                razorpayPaymentId,
-                paymentFulfillmentId,
-                userId,
-              });
             } else {
               const paymentInDb = await tx.payment.create({
                 data: {

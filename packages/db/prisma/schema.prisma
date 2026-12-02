@@ -167,6 +167,8 @@ model Message {
   status OrderStatus
   receipt String @unique
   userId String 
+  currency Currencies
+  amount Int
   user User @relation(fields: [userId], references: [id])
   payments Payment[]
  }
