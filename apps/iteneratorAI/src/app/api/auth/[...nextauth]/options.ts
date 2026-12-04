@@ -27,6 +27,8 @@ export const authOptions: AuthOptions = {
 
         token.id = dbUser.id;
         token.email = email;
+        token.paidUser = dbUser.paidUser;
+
         if (!dbUser.name) return token;
         token.name = dbUser.name;
 
@@ -53,6 +55,7 @@ export const authOptions: AuthOptions = {
       }
       session.user.id = token.id;
       session.user.email = token.email;
+      session.user.paidUser = token.paidUser;
       if (!token.name) return session;
       session.user.name = token.name;
       return session;
