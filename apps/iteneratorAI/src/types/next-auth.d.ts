@@ -9,14 +9,14 @@ declare module "next-auth" {
     paidUser: boolean;
   }
   interface Session {
-    user: { id: string; name: string; email: string; paidUser: boolean };
+    user: { id: string; name: string?; email: string?; paidUser: boolean };
   }
 }
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
-    name: string;
-    email: string;
+    name: string?;
+    email: string?;
     paidUser: boolean;
   }
 }

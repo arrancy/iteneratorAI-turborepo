@@ -15,7 +15,20 @@ export const authOptions: AuthOptions = {
   session: { strategy: "jwt" },
   pages: { signIn: "/signin" },
   callbacks: {
-    async jwt({ token, user, account, profile }) {
+    async jwt({ token, user, account, profile, trigger }) {
+      if (trigger === "update") {
+        const { id } = token;
+        if (!id) return token;
+
+        const dbUser = await prisma.user.findUnique({ where: { id } });
+        if (!dbUser) return token;
+        const { paidUser } = dbUser;
+        token.paidUser = dbUser.paidUser;
+        token.name = dbUser.name;
+        token.email = dbUser.email;
+        return token;
+      }
+
       if (
         user &&
         (account?.provider === "google" || account?.provider === "email")
