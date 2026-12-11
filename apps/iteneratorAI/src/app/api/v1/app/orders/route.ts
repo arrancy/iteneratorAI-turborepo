@@ -35,6 +35,8 @@ export async function POST(req: NextRequest) {
             status: "pending",
             receipt: razorpayOrder.receipt!,
             userId: id,
+            amount: product === "premium" ? 50000 : 60000,
+            currency: "INR",
           },
         });
         return { orderInDb, razorpayOrder };
